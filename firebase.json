@@ -1,0 +1,8 @@
+{
+  "firestore": [
+    {
+      "database": "unity",
+      "rules": "firestore.rules"
+    }
+  ]
+}

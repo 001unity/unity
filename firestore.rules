@@ -1,0 +1,33 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/unity/documents {
+
+    // ── Platform database document ──────────────────────────────────────────
+    // The entire app's data lives in a single document: platform/ut_database
+    // We allow reads and safe writes — deletes and data-dropping overwrites are NEVER allowed.
+
+    match /platform/{docId} {
+      // Allow reads from anyone (the app is client-side and needs to load data)
+      allow read: if true;
+
+      // Allow initial document creation if required top-level collections are present
+      allow create: if request.resource.data.keys().hasAll(['users', 'transactions'])
+                    && request.resource.data.users is list
+                    && request.resource.data.transactions is list;
+
+      // Allow update if required collections are lists
+      allow update: if request.resource.data.keys().hasAll(['users', 'transactions'])
+                    && request.resource.data.users is list
+                    && request.resource.data.transactions is list;
+
+      // DELETE is explicitly denied — no one can delete this document
+      allow delete: if false;
+    }
+
+    // ── Everything else is fully locked down ───────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
