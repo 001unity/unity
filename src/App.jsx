@@ -16,11 +16,18 @@ const normalizePath = (path) => {
   let p = path.trim();
   // Strip trailing dots (e.g. copied from text)
   p = p.replace(/\.+$/, '');
+  // Strip /unity base prefix if present
+  if (p === '/unity' || p === '/unity/') {
+    return '/';
+  }
+  if (p.startsWith('/unity/')) {
+    p = p.slice('/unity'.length);
+  }
   // Strip trailing slash if it's not the root path
   if (p.length > 1 && p.endsWith('/')) {
     p = p.slice(0, -1);
   }
-  return p;
+  return p || '/';
 };
 
 function App() {
@@ -53,7 +60,11 @@ function App() {
 
   const navigateTo = (path) => {
     const normalized = normalizePath(path);
-    window.history.pushState({}, '', normalized);
+    const hasUnityBase = window.location.pathname === '/unity' || window.location.pathname.startsWith('/unity/');
+    const targetUrl = hasUnityBase
+      ? (normalized === '/' ? '/unity/' : `/unity${normalized}`)
+      : normalized;
+    window.history.pushState({}, '', targetUrl);
     setCurrentPath(normalized);
     setCurrentUser(store.getCurrentUser());
   };
